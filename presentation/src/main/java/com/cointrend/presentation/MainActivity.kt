@@ -73,8 +73,7 @@ class MainActivity : ComponentActivity() {
 
         installSplashScreen().apply {
             setKeepOnScreenCondition {
-                val launchingPage = viewModel.initialSettings?.
-                    defaultLaunchingPage ?: LaunchingPage.Market // default Market
+                val launchingPage = viewModel.launchingPage
 
                 when (launchingPage) {
                     LaunchingPage.Market ->
@@ -110,23 +109,13 @@ class MainActivity : ComponentActivity() {
             CoinTrendTheme {
 
                 val navController = rememberNavController<Screen>(
-                    startDestination = viewModel.getlaunchingPageNavigationScreen()
-                )
-
-                /** Best practice Maybe for future, pass with MVVM archi UiState & Event
-                LaunchedEffect(viewModel) {
-                    viewModel.mainEventFlow.collect { event ->
-                        when (event) {
-                            MainEvent.NavigateToCoinsList -> {
-                                navController.navigate(Screen.CoinsList)
-                            }
-
-                            MainEvent.NavigateToFavouriteCoinsList -> {
-                                navController.navigate(Screen.FavouriteCoinsList)
-                            }
+                    startDestination = viewModel.launchingPage.let {
+                        when (it) {
+                            LaunchingPage.Market -> Screen.CoinsList
+                            LaunchingPage.Favorites -> Screen.FavouriteCoinsList
                         }
                     }
-                }**/
+                )
 
                 NavBackHandler(navController)
 

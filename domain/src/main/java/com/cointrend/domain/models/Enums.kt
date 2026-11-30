@@ -27,6 +27,6 @@ enum class TimeRange {
 }
 
 enum class LaunchingPage {
-    Market, // CoinsList
-    Favorites // FavouriteCoinsList
+    Market,
+    Favorites
 }

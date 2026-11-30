@@ -17,7 +17,5 @@ data class SettingsEntity(
     val defaultTimeRange: TimeRange,
     val currency: Currency,
     val defaultOrdering: Ordering,
-
-    @ColumnInfo(defaultValue = "'Market'")  // Market --> CoinList
-    val defaultLaunchingPage: LaunchingPage // Is default screen displaying in navigation app launch
+    val defaultLaunchingPage: LaunchingPage
 )

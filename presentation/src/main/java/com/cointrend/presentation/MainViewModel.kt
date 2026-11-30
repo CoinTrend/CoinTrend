@@ -28,16 +28,11 @@ class MainViewModel @Inject constructor(
     private val launchingPageMapper: LaunchingPageMapper,
 ) : ViewModel() {
 
-    /** Best practice Maybe for future, pass with MVVM archi UiState & Event
-     *
-    private val _mainEventChannel = Channel<MainEvent>(Channel.BUFFERED)
-    val mainEventFlow = _mainEventChannel.receiveAsFlow()
-
-     **/
     var shouldShowPlayStoreReviewAlert by mutableStateOf(false)
         private set
 
-    var initialSettings : SettingsConfiguration? = null
+    var launchingPage by mutableStateOf(LaunchingPage.Market)
+        private set
 
     init {
         // The GetSettingsConfigurationFlowUseCase is called in a blocking way so that the
@@ -45,27 +40,18 @@ class MainViewModel @Inject constructor(
         // and the initial network calls are made with the correct settings.
         // TODO: check if there are better ways to ensure the settings initialization without the runBlocking call.
         runBlocking {
-             initialSettings = getSettingsConfigurationFlowUseCase().catch {
-                Timber.e("Initial SettingsConfiguration ERROR: $it")
-            }.firstOrNull()
+            val initialSettings = getSettingsConfigurationFlowUseCase()
+                .catch {
+                    Timber.e("Initial SettingsConfiguration ERROR: $it")
+                }.firstOrNull()
 
-            /** Best practice Maybe for future, pass with MVVM archi UiState & Event
-            when (initialSettings?.defaultLaunchingPage {
-            LaunchingPage.Market -> {
-                    _mainEventChannel.send(MainEvent.NavigateToCoinsList)
-                }
-               LaunchingPage.Favorite -> {
-                    _mainEventChannel.send(MainEvent.NavigateToFavouriteCoinsList)
-                }
-                else -> {
-                    // noop maybe future launching page settings
-                }
-            }**/
+            initialSettings?.let {
+                launchingPage = it.defaultLaunchingPage
+            }
 
             Timber.d("Initial SettingsConfiguration SUCCESS: $initialSettings")
         }
     }
-
 
     fun init() {
         viewModelScope.launch {
@@ -79,10 +65,6 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             setPlayStoreReviewAlertShownUseCase()
         }
-    }
-
-    fun getlaunchingPageNavigationScreen(): Screen{
-        return launchingPageMapper.mapScreen(initialSettings?.defaultLaunchingPage?: LaunchingPage.Market) // Market default
     }
 
 }
