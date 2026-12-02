@@ -1,5 +1,6 @@
 package com.cointrend.presentation.ui.coindetail
 
+import android.os.Bundle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.background
@@ -50,7 +51,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.core.os.bundleOf
 import com.cointrend.presentation.R
 import com.cointrend.presentation.commoncomposables.CoinIcon
 import com.cointrend.presentation.commoncomposables.LoadingItem
@@ -81,7 +81,9 @@ fun CoinDetailScreen(
     coinDetailMainUiData: CoinUiItem,
     navController: NavController<Screen>,
     viewModel: CoinDetailViewModel = hiltViewModel(
-        defaultArguments = bundleOf(COIN_DETAIL_PARAMETER to coinDetailMainUiData)
+        defaultArguments = Bundle().apply {
+            putParcelable(COIN_DETAIL_PARAMETER, coinDetailMainUiData)
+        }
     )
 ) {
 
