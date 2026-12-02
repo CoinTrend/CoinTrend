@@ -1,10 +1,12 @@
 package com.cointrend.presentation
 
 import android.animation.ObjectAnimator
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.view.animation.AccelerateInterpolator
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -92,7 +94,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
 
         super.onCreate(savedInstanceState)
 
@@ -151,6 +153,7 @@ class MainActivity : ComponentActivity() {
                                     selected = item.route == currentDestination,
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = StocksDarkPrimaryText,
+                                        selectedTextColor = StocksDarkPrimaryText,
                                         indicatorColor = StocksDarkSelectedCard
                                     ),
                                     onClick = {
