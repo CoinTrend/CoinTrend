@@ -85,7 +85,7 @@ fun AboutScreen(
         LazyColumn(
             Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(top = padding.calculateTopPadding())
         ) {
 
             item {
