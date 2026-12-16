@@ -81,7 +81,10 @@ The User Interface has been designed by following the latest Google's Material D
 
 ### Contributors
 
-- [ZineeEddine](https://github.com/ZineeEddine) & [beastboym](https://github.com/beastboym): thanks for working on the AboutScreen.
+- [ZineeEddine](https://github.com/ZineeEddine) & [beastboym](https://github.com/beastboym): thanks
+  for working on the AboutScreen [[#14](https://github.com/CoinTrend/CoinTrend/pull/14)].
+- [ZineeEddine](https://github.com/ZineeEddine): thanks for working on the Launching Page
+  settings [[#36](https://github.com/CoinTrend/CoinTrend/pull/36)].
 
 
 ### Libraries
