@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             CoinTrendTheme {
 
-                val navController = rememberNavController<Screen>(
+                val navController = rememberNavController(
                     startDestination = viewModel.launchingPage.let {
                         when (it) {
                             LaunchingPage.Market -> Screen.CoinsList
