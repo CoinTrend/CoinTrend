@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.R
@@ -49,7 +50,11 @@ enum class SettingsCurrentCurrencyUi(
     BTC(Currency.BTC, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿" else "B")
 }
 
-enum class BottomNavigationItem(val route: Screen, val icon: ImageVector, @StringRes val title: Int) {
+enum class BottomNavigationItem(
+    val route: Screen,
+    val icon: ImageVector,
+    @param:StringRes val title: Int
+) {
 
     Market(
         route = Screen.CoinsList,
@@ -72,4 +77,12 @@ enum class BottomNavigationItem(val route: Screen, val icon: ImageVector, @Strin
         title = R.string.settings
     )
 
+}
+
+enum class SettingsLaunchingPageUi(
+    val page: LaunchingPage,
+    @param:StringRes val title: Int
+) {
+    Market(LaunchingPage.Market, R.string.market),
+    Favorites(LaunchingPage.Favorites, R.string.favorite),
 }

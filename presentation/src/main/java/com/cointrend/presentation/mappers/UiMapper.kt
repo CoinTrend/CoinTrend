@@ -31,6 +31,11 @@ import com.github.davidepanidev.kotlinextensions.formatToPercentage
 import com.github.davidepanidev.kotlinextensions.isToday
 import com.github.davidepanidev.kotlinextensions.roundToNDecimals
 import com.github.davidepanidev.kotlinextensions.toFormattedString
+import com.github.davidepanidev.kotlinextensions.formatToCurrency
+import com.github.davidepanidev.kotlinextensions.formatToPercentage
+import com.github.davidepanidev.kotlinextensions.isToday
+import com.github.davidepanidev.kotlinextensions.roundToNDecimals
+import com.github.davidepanidev.kotlinextensions.toFormattedString
 import com.github.davidepanidev.kotlinextensions.utils.currencyformatter.CurrencyFormatter
 import com.github.davidepanidev.kotlinextensions.utils.numberformatter.NumberFormatter
 import kotlinx.collections.immutable.ImmutableList
@@ -50,9 +55,9 @@ import javax.inject.Inject
 class UiMapper @Inject constructor(
     private val currencyFormatter: CurrencyFormatter,
     private val numberFormatter: NumberFormatter,
-    @DateAndTimeFormatter private val dateTimeFormatter: DateTimeFormatter,
-    @DateOnlyFormatter private val dateOnlyFormatter: DateTimeFormatter,
-    @TimeOnlyFormatter private val timeOnlyFormatter: DateTimeFormatter,
+    @param:DateAndTimeFormatter private val dateTimeFormatter: DateTimeFormatter,
+    @param:DateOnlyFormatter private val dateOnlyFormatter: DateTimeFormatter,
+    @param:TimeOnlyFormatter private val timeOnlyFormatter: DateTimeFormatter,
     private val settingsConfiguration: GlobalSettingsConfiguration
 ) {
 

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.cointrend.domain.features.app.IsPlayStoreReviewAlertAlreadyShownUseCase
 import com.cointrend.domain.features.app.SetPlayStoreReviewAlertShownUseCase
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
+import com.cointrend.domain.models.LaunchingPage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.firstOrNull
@@ -26,20 +27,27 @@ class MainViewModel @Inject constructor(
     var shouldShowPlayStoreReviewAlert by mutableStateOf(false)
         private set
 
+    var launchingPage by mutableStateOf(LaunchingPage.Market)
+        private set
+
     init {
         // The GetSettingsConfigurationFlowUseCase is called in a blocking way so that the
         // GlobalSettingsConfiguration used throughout the App is initialised with the stored settings,
         // and the initial network calls are made with the correct settings.
         // TODO: check if there are better ways to ensure the settings initialization without the runBlocking call.
         runBlocking {
-            val initialSettings = getSettingsConfigurationFlowUseCase().catch {
-                Timber.e("Initial SettingsConfiguration ERROR: $it")
-            }.firstOrNull()
+            val initialSettings = getSettingsConfigurationFlowUseCase()
+                .catch {
+                    Timber.e("Initial SettingsConfiguration ERROR: $it")
+                }.firstOrNull()
+
+            initialSettings?.let {
+                launchingPage = it.defaultLaunchingPage
+            }
 
             Timber.d("Initial SettingsConfiguration SUCCESS: $initialSettings")
         }
     }
-
 
     fun init() {
         viewModelScope.launch {

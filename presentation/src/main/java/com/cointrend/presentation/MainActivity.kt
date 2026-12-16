@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementsRoot
 import com.cointrend.presentation.models.BottomNavigationItem
 import com.cointrend.presentation.models.CoinsListUiState
@@ -49,6 +50,7 @@ import com.cointrend.presentation.ui.coindetail.CoinDetailScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListViewModel
 import com.cointrend.presentation.ui.favouritecoins.FavouriteCoinsScreen
+import com.cointrend.presentation.ui.favouritecoins.FavouriteCoinsViewModel
 import com.cointrend.presentation.ui.search.SearchScreen
 import com.cointrend.presentation.ui.settings.SettingsScreen
 import com.github.davidepanidev.androidextensions.views.openAppInPlayStore
@@ -66,14 +68,21 @@ import dev.olshevski.navigation.reimagined.rememberNavController
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
-    private val startDestinationViewModel: CoinsListViewModel by viewModels()
+    private val coinsListViewModel: CoinsListViewModel by viewModels()
+    private val favouriteCoinsViewModel: FavouriteCoinsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
         installSplashScreen().apply {
             setKeepOnScreenCondition {
-                startDestinationViewModel.state.topCoinsList.isEmpty() &&
-                        startDestinationViewModel.state.state !is CoinsListUiState.Error
+                when (viewModel.launchingPage) {
+                    LaunchingPage.Market ->
+                        coinsListViewModel.state.topCoinsList.isEmpty() &&
+                                coinsListViewModel.state.state !is CoinsListUiState.Error
+
+                    LaunchingPage.Favorites ->
+                        favouriteCoinsViewModel.state.state is CoinsListUiState.Initial
+                }
             }
 
             setOnExitAnimationListener { screen ->
@@ -99,8 +108,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             CoinTrendTheme {
 
-                val navController = rememberNavController<Screen>(
-                    startDestination = Screen.CoinsList
+                val navController = rememberNavController(
+                    startDestination = viewModel.launchingPage.let {
+                        when (it) {
+                            LaunchingPage.Market -> Screen.CoinsList
+                            LaunchingPage.Favorites -> Screen.FavouriteCoinsList
+                        }
+                    }
                 )
 
                 NavBackHandler(navController)
@@ -178,14 +192,14 @@ class MainActivity : ComponentActivity() {
                                     is Screen.CoinsList -> {
                                         CoinsListScreen(
                                             navController = navController,
-                                            viewModel = startDestinationViewModel
+                                            viewModel = coinsListViewModel
                                         )
                                     }
 
                                     is Screen.FavouriteCoinsList -> {
                                         FavouriteCoinsScreen(
                                             navController = navController,
-                                            viewModel = hiltViewModel(viewModelStoreOwner = this@MainActivity)
+                                            viewModel = favouriteCoinsViewModel
                                         )
                                     }
 

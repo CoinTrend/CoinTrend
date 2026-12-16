@@ -13,7 +13,11 @@ import com.cointrend.presentation.mappers.UiMapper
 import com.cointrend.presentation.models.CoinsListUiState
 import com.cointrend.presentation.models.FavouriteCoinsState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.haan.resultat.*
+import fr.haan.resultat.Resultat
+import fr.haan.resultat.onFailure
+import fr.haan.resultat.onLoading
+import fr.haan.resultat.onSuccess
+import fr.haan.resultat.toResultat
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
@@ -39,7 +43,7 @@ class FavouriteCoinsViewModel @Inject constructor(
         FavouriteCoinsState(
             favouriteCoinsList = persistentListOf(),
             lastUpdateDate = "",
-            state = CoinsListUiState.Idle
+            state = CoinsListUiState.Initial
         )
     )
     private set
@@ -52,9 +56,15 @@ class FavouriteCoinsViewModel @Inject constructor(
     private var reorderCoinJob: Job? = null
 
 
+    init {
+        initFavouriteCoinsFlowCollection()
+    }
+
     fun init() {
         Timber.d("init()")
-        initFavouriteCoinsFlowCollection()
+        if (isFavouriteCoinsFlowInterrupted) {
+            initFavouriteCoinsFlowCollection()
+        }
     }
 
     fun onDispose() {

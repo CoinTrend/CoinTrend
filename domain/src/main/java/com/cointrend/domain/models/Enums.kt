@@ -26,3 +26,8 @@ enum class TimeRange {
     Year,
     Max
 }
+
+enum class LaunchingPage {
+    Market,
+    Favorites
+}
