@@ -16,7 +16,11 @@ import com.cointrend.presentation.models.CoinsListState
 import com.cointrend.presentation.models.CoinsListUiState
 import com.github.davidepanidev.kotlinextensions.utils.dispatchers.DispatcherProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.haan.resultat.*
+import fr.haan.resultat.Resultat
+import fr.haan.resultat.onFailure
+import fr.haan.resultat.onLoading
+import fr.haan.resultat.onSuccess
+import fr.haan.resultat.toResultat
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -42,7 +46,7 @@ class CoinsListViewModel @Inject constructor(
             topCoinsList = persistentListOf(),
             trendingCoinsList = persistentListOf(),
             lastUpdateDate = "",
-            state = CoinsListUiState.Idle
+            state = CoinsListUiState.Initial
         )
     )
     private set
@@ -59,10 +63,14 @@ class CoinsListViewModel @Inject constructor(
     }
 
     fun init() {
-        initTopCoinsFlowCollection()
+        Timber.d("init()")
+        if (isTopCoinsFlowInterrupted) {
+            initTopCoinsFlowCollection()
+        }
     }
 
     fun onDispose() {
+        Timber.d("onDispose()")
         cancelTopCoinsFlowCollection()
     }
 

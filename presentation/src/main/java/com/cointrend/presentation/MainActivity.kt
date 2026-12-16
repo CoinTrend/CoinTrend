@@ -50,6 +50,7 @@ import com.cointrend.presentation.ui.coindetail.CoinDetailScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListScreen
 import com.cointrend.presentation.ui.coinslist.CoinsListViewModel
 import com.cointrend.presentation.ui.favouritecoins.FavouriteCoinsScreen
+import com.cointrend.presentation.ui.favouritecoins.FavouriteCoinsViewModel
 import com.cointrend.presentation.ui.search.SearchScreen
 import com.cointrend.presentation.ui.settings.SettingsScreen
 import com.github.davidepanidev.androidextensions.views.openAppInPlayStore
@@ -67,22 +68,21 @@ import dev.olshevski.navigation.reimagined.rememberNavController
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
-    private val startDestinationViewModel: CoinsListViewModel by viewModels()
+    private val coinsListViewModel: CoinsListViewModel by viewModels()
+    private val favouriteCoinsViewModel: FavouriteCoinsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
         installSplashScreen().apply {
             setKeepOnScreenCondition {
-                val launchingPage = viewModel.launchingPage
-
-                when (launchingPage) {
+                when (viewModel.launchingPage) {
                     LaunchingPage.Market ->
-                        startDestinationViewModel.state.topCoinsList.isEmpty() &&
-                                startDestinationViewModel.state.state !is CoinsListUiState.Error
+                        coinsListViewModel.state.topCoinsList.isEmpty() &&
+                                coinsListViewModel.state.state !is CoinsListUiState.Error
 
-                    LaunchingPage.Favorites -> false
+                    LaunchingPage.Favorites ->
+                        favouriteCoinsViewModel.state.state is CoinsListUiState.Initial
                 }
-
             }
 
             setOnExitAnimationListener { screen ->
@@ -192,14 +192,14 @@ class MainActivity : ComponentActivity() {
                                     is Screen.CoinsList -> {
                                         CoinsListScreen(
                                             navController = navController,
-                                            viewModel = startDestinationViewModel
+                                            viewModel = coinsListViewModel
                                         )
                                     }
 
                                     is Screen.FavouriteCoinsList -> {
                                         FavouriteCoinsScreen(
                                             navController = navController,
-                                            viewModel = hiltViewModel(viewModelStoreOwner = this@MainActivity)
+                                            viewModel = favouriteCoinsViewModel
                                         )
                                     }
 

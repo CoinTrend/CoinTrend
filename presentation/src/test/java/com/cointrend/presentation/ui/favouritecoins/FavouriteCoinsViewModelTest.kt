@@ -34,6 +34,7 @@ import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.isEqualTo
 import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FavouriteCoinsViewModelTest : BaseCoroutineTestWithTestDispatcherProviderAndInstantTaskExecutorRule(
@@ -157,8 +158,8 @@ class FavouriteCoinsViewModelTest : BaseCoroutineTestWithTestDispatcherProviderA
         )
 
         advanceTimeBy(
-            FavouriteCoinsViewModel.delayBeforeCallingReorderFavouriteCoinUseCase -
-                    (FavouriteCoinsViewModel.delayBeforeCallingReorderFavouriteCoinUseCase / 2)
+            (FavouriteCoinsViewModel.delayBeforeCallingReorderFavouriteCoinUseCase -
+                    (FavouriteCoinsViewModel.delayBeforeCallingReorderFavouriteCoinUseCase / 2)).milliseconds
         )
 
         cut.onCoinPositionReordered(
@@ -216,8 +217,8 @@ class FavouriteCoinsViewModelTest : BaseCoroutineTestWithTestDispatcherProviderA
         )
 
         advanceTimeBy(
-            FavouriteCoinsViewModel.delayBeforeCallingReorderFavouriteCoinUseCase +
-                    (FavouriteCoinsViewModel.delayBeforeCallingReorderFavouriteCoinUseCase / 2)
+            (FavouriteCoinsViewModel.delayBeforeCallingReorderFavouriteCoinUseCase +
+                    (FavouriteCoinsViewModel.delayBeforeCallingReorderFavouriteCoinUseCase / 2)).milliseconds
         )
 
         coVerify(exactly = 1) {
