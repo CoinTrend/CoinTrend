@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.R
 
@@ -64,4 +65,12 @@ enum class BottomNavigationItem(
         title = R.string.settings
     )
 
+}
+
+enum class SettingsLaunchingPageUi(
+    val page: LaunchingPage,
+    @param:StringRes val title: Int
+) {
+    Market(LaunchingPage.Market, R.string.market),
+    Favorites(LaunchingPage.Favorites, R.string.favorite),
 }
