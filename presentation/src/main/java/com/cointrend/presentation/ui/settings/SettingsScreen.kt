@@ -92,7 +92,7 @@ fun SettingsScreen(
         ) {
             item {
                 SectionTitle(
-                    title = "Current Currency",
+                    title = "Currency",
                     modifier = Modifier.padding(
                         horizontal = defaultHorizontalPadding,
                         vertical = 8.dp
@@ -135,42 +135,6 @@ fun SettingsScreen(
 
             item {
                 SectionTitle(
-                    title = "Price Change Percentage Period",
-                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
-                )
-            }
-
-            item {
-
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                        .background(
-                            color = StocksDarkBackgroundTranslucent,
-                            shape = MaterialTheme.shapes.large
-                        )
-                        .selectableGroup(),
-                ) {
-
-                    val priceChangePeriodOptions = viewModel.state.priceChangePeriodOptions
-
-                    priceChangePeriodOptions.forEachIndexed { index, item ->
-                        SectionSettingItem(
-                            modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedPriceChangePeriod,
-                                onClick = { viewModel.onPriceChangePeriodSelected(priceChangePeriodUi = item) },
-                                role = Role.RadioButton
-                            ),
-                            name = item.uiString,
-                            selected = item == viewModel.state.selectedPriceChangePeriod,
-                            showDivider = index != priceChangePeriodOptions.lastIndex
-                        )
-                    }
-                }
-            }
-
-            item {
-                SectionTitle(
                     title = "Launching Page",
                     modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
                 )
@@ -194,12 +158,56 @@ fun SettingsScreen(
                         SectionSettingItem(
                             modifier = Modifier.selectable(
                                 selected = item == viewModel.state.selectedLaunchingPage,
-                                onClick = { viewModel.onLaunchingPageSelected(settingsLaunchingPageUi = item) },
+                                onClick = {
+                                    viewModel.onLaunchingPageSelected(
+                                        settingsLaunchingPageUi = item
+                                    )
+                                },
                                 role = Role.RadioButton
                             ),
                             name = stringResource(id = item.title),
                             selected = item == viewModel.state.selectedLaunchingPage,
                             showDivider = index != launchingPageOptions.lastIndex
+                        )
+                    }
+                }
+            }
+
+            item {
+                SectionTitle(
+                    title = "Price Change Percentage Period",
+                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+                )
+            }
+
+            item {
+
+                Column(
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .background(
+                            color = StocksDarkBackgroundTranslucent,
+                            shape = MaterialTheme.shapes.large
+                        )
+                        .selectableGroup(),
+                ) {
+
+                    val priceChangePeriodOptions = viewModel.state.priceChangePeriodOptions
+
+                    priceChangePeriodOptions.forEachIndexed { index, item ->
+                        SectionSettingItem(
+                            modifier = Modifier.selectable(
+                                selected = item == viewModel.state.selectedPriceChangePeriod,
+                                onClick = {
+                                    viewModel.onPriceChangePeriodSelected(
+                                        priceChangePeriodUi = item
+                                    )
+                                },
+                                role = Role.RadioButton
+                            ),
+                            name = item.uiString,
+                            selected = item == viewModel.state.selectedPriceChangePeriod,
+                            showDivider = index != priceChangePeriodOptions.lastIndex
                         )
                     }
                 }
