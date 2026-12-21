@@ -11,7 +11,7 @@ class SetDefaultCurrentCurrencyUseCase @Inject constructor(
     private val deleteAllMarketDataUseCase: DeleteAllMarketDataUseCase
 ) {
 
-    suspend operator fun invoke(currency : Currency): Result<Unit> {
+    suspend operator fun invoke(currency: Currency): Result<Unit> {
         val result = settingsRepository.setDefaultCurrentCurrency(currency = currency)
 
         return if (result.isSuccess) {

@@ -8,8 +8,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.Currency
+import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.R
 

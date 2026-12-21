@@ -29,7 +29,6 @@ class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
-
     override suspend fun setDefaultCurrentCurrency(currency: Currency): Result<Unit> {
         return Result.runCatching {
             localDataSource.setDefaultCurrentCurrency(currency = currency)
@@ -43,6 +42,6 @@ interface SettingsLocalDataSource {
     fun getSettingsFlow(): Flow<SettingsConfiguration?>
     suspend fun setDefaultTimeRange(timeRange: TimeRange)
     suspend fun setDefaultLaunchingPage(launchingPage: LaunchingPage)
-    suspend fun  setDefaultCurrentCurrency(currency: Currency)
+    suspend fun setDefaultCurrentCurrency(currency: Currency)
 
 }
