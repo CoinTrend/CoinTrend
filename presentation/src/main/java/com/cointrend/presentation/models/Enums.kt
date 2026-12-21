@@ -44,10 +44,10 @@ enum class SettingsCurrentCurrencyUi(
     val currency: Currency,
     val uiString: String
 ) {
-    USD(Currency.USD, "$"),
-    EUR(Currency.EUR, "€"),
-    GBP(Currency.GBP, "£"),
-    BTC(Currency.BTC, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿" else "B")
+    USD(Currency.USD, "$ USD"),
+    EUR(Currency.EUR, "€ EUR"),
+    GBP(Currency.GBP, "£ GBP"),
+    BTC(Currency.BTC, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿ BTC" else "B BTC")
 }
 
 enum class BottomNavigationItem(
