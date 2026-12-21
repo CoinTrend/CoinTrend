@@ -27,10 +27,6 @@ import com.cointrend.presentation.models.MarketChartUiData
 import com.cointrend.presentation.models.TopCoinUiData
 import com.cointrend.presentation.theme.NegativeTrend
 import com.cointrend.presentation.theme.PositiveTrend
-import com.github.davidepanidev.kotlinextensions.formatToPercentage
-import com.github.davidepanidev.kotlinextensions.isToday
-import com.github.davidepanidev.kotlinextensions.roundToNDecimals
-import com.github.davidepanidev.kotlinextensions.toFormattedString
 import com.github.davidepanidev.kotlinextensions.formatToCurrency
 import com.github.davidepanidev.kotlinextensions.formatToPercentage
 import com.github.davidepanidev.kotlinextensions.isToday
@@ -47,9 +43,7 @@ import java.io.IOException
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
 
 class UiMapper @Inject constructor(
@@ -256,44 +250,27 @@ class UiMapper @Inject constructor(
         return if (this >= 0) PositiveTrend else NegativeTrend
     }
 
-    private fun Number.toFormattedCurrency(
-        withoutSymbol: Boolean = false
-    ): String {
+    private fun Number.toFormattedCurrency(withoutSymbol: Boolean = false): String {
         val number = if (this is Double) {
             this.roundTo2DecimalsIfTooLong()
-        } else { this }
+        } else this
 
-        val currency = settingsConfiguration.getCurrency()
-
-        val locale = when (currency) {
-            Currency.USD -> Locale.US
-            Currency.EUR -> Locale.GERMANY
-            Currency.GBP -> Locale.UK
-            Currency.BTC -> Locale.US
-        }
-
-        val formatter = NumberFormat.getNumberInstance(locale).apply {
-            minimumFractionDigits = 2
-            maximumFractionDigits = 2
-        }
-
-        val symbol = when (currency) {
+        val symbol = when (settingsConfiguration.getCurrency()) {
             Currency.USD -> "$"
             Currency.EUR -> "€"
             Currency.GBP -> "£"
-            Currency.BTC ->
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿" else "B"
+            Currency.BTC -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿" else "B"
         }
 
-        val formattedNumber = formatter.format(number)
+        val formattedCurrency = number.formatToCurrency(
+            currencyFormatter,
+            customCurrencySymbol = symbol
+        )
 
-        if (withoutSymbol) {
-            return formattedNumber
-        }
-
-        return when (currency) {
-            Currency.EUR -> "$formattedNumber $symbol"
-            Currency.USD, Currency.GBP, Currency.BTC -> "$symbol$formattedNumber"
+        return if (!withoutSymbol) {
+            formattedCurrency
+        } else {
+            formattedCurrency.replace(symbol, "").trim()
         }
     }
 
