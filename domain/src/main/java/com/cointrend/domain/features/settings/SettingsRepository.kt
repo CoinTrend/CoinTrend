@@ -12,6 +12,6 @@ interface SettingsRepository {
 
     suspend fun setDefaultTimeRange(timeRange: TimeRange): Result<Unit>
     suspend fun setDefaultLaunchingPage(launchingPage: LaunchingPage): Result<Unit>
-    suspend fun setDefaultCurrentCurrency(currency: Currency): Result<Unit>
+    suspend fun setDefaultCurrency(currency: Currency): Result<Unit>
 
 }

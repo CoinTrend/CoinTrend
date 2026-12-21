@@ -4,7 +4,7 @@ import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.BuildConfig
-import com.cointrend.presentation.models.SettingsCurrentCurrencyUi
+import com.cointrend.presentation.models.SettingsCurrencyUi
 import com.cointrend.presentation.models.SettingsLaunchingPageUi
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
 import timber.log.Timber
@@ -37,12 +37,12 @@ class SettingsUiMapper @Inject constructor() {
         }
     }
 
-    fun mapCurrentCurrencyUi(currency: Currency): SettingsCurrentCurrencyUi {
+    fun mapCurrencyUi(currency: Currency): SettingsCurrencyUi {
         return when(currency) {
-            Currency.USD -> SettingsCurrentCurrencyUi.USD
-            Currency.EUR -> SettingsCurrentCurrencyUi.EUR
-            Currency.GBP -> SettingsCurrentCurrencyUi.GBP
-            Currency.BTC -> SettingsCurrentCurrencyUi.BTC
+            Currency.USD -> SettingsCurrencyUi.USD
+            Currency.EUR -> SettingsCurrencyUi.EUR
+            Currency.GBP -> SettingsCurrencyUi.GBP
+            Currency.BTC -> SettingsCurrencyUi.BTC
         }
     }
 

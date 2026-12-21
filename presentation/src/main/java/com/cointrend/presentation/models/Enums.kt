@@ -40,7 +40,7 @@ enum class SettingsPriceChangePeriodUi(
     Year(TimeRange.Year, "1 Year")
 }
 
-enum class SettingsCurrentCurrencyUi(
+enum class SettingsCurrencyUi(
     val currency: Currency,
     val uiString: String
 ) {

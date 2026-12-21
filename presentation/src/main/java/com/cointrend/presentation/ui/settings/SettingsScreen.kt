@@ -112,22 +112,22 @@ fun SettingsScreen(
                         .selectableGroup(),
                 ) {
 
-                    val currentCurrencyOptions = viewModel.state.currentCurrencyOptions
+                    val currencyOptions = viewModel.state.currencyOptions
 
-                    currentCurrencyOptions.forEachIndexed { index, item ->
+                    currencyOptions.forEachIndexed { index, item ->
                         SectionSettingItem(
                             modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedCurrentCurrency,
+                                selected = item == viewModel.state.selectedCurrency,
                                 onClick = {
-                                    viewModel.onCurrentCurrencySelected(
-                                        settingsCurrentCurrencyUi = item
+                                    viewModel.onCurrencySelected(
+                                        settingsCurrencyUi = item
                                     )
                                 },
                                 role = Role.RadioButton
                             ),
                             name = item.uiString,
-                            selected = item == viewModel.state.selectedCurrentCurrency,
-                            showDivider = index != currentCurrencyOptions.lastIndex
+                            selected = item == viewModel.state.selectedCurrency,
+                            showDivider = index != currencyOptions.lastIndex
                         )
                     }
                 }

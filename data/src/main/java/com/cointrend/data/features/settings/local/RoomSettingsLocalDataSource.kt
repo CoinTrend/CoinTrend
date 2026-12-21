@@ -53,7 +53,7 @@ class RoomSettingsLocalDataSource @Inject constructor(
         }
     }
 
-    override suspend fun setDefaultCurrentCurrency(currency: Currency) {
+    override suspend fun setDefaultCurrency(currency: Currency) {
         withContext(dispatchers.io) {
             dao.insertSettingsConfiguration(
                 settings = mapper.mapSettingsEntity(

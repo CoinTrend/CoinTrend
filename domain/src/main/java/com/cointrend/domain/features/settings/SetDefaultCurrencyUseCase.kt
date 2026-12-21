@@ -5,14 +5,14 @@ import com.cointrend.domain.models.Currency
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
-class SetDefaultCurrentCurrencyUseCase @Inject constructor(
+class SetDefaultCurrencyUseCase @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val getSettingsConfigurationFlowUseCase: GetSettingsConfigurationFlowUseCase,
     private val deleteAllMarketDataUseCase: DeleteAllMarketDataUseCase
 ) {
 
     suspend operator fun invoke(currency: Currency): Result<Unit> {
-        val result = settingsRepository.setDefaultCurrentCurrency(currency = currency)
+        val result = settingsRepository.setDefaultCurrency(currency = currency)
 
         return if (result.isSuccess) {
             try {
