@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -42,9 +43,9 @@ import com.cointrend.presentation.theme.StocksDarkSecondaryText
 import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
 import dev.olshevski.navigation.reimagined.navigate
+import kotlinx.collections.immutable.ImmutableList
 
 private val defaultHorizontalPadding = 16.dp
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +63,6 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        modifier = Modifier,
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(id = BottomNavigationItem.Settings.title)) },
@@ -83,141 +83,84 @@ fun SettingsScreen(
         }
     ) { padding ->
 
-
         LazyColumn(
-            Modifier
-                .fillMaxSize(),
-                //.padding(padding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = padding
         ) {
-            item {
-                SectionTitle(
-                    title = "Currency",
-                    modifier = Modifier.padding(
-                        horizontal = defaultHorizontalPadding,
-                        vertical = 8.dp
-                    )
-                )
-            }
+            settingsRadioSection(
+                title = "Currency",
+                options = viewModel.state.currencyOptions,
+                selectedOption = viewModel.state.selectedCurrency,
+                optionLabel = { it.uiString },
+                onOptionSelected = { viewModel.onCurrencySelected(settingsCurrencyUi = it) }
+            )
 
-            item {
+            settingsRadioSection(
+                title = "Launching Page",
+                options = viewModel.state.launchingPageOptions,
+                selectedOption = viewModel.state.selectedLaunchingPage,
+                optionLabel = { stringResource(id = it.title) },
+                onOptionSelected = { viewModel.onLaunchingPageSelected(settingsLaunchingPageUi = it) }
+            )
 
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                        .background(
-                            color = StocksDarkBackgroundTranslucent,
-                            shape = MaterialTheme.shapes.large
-                        )
-                        .selectableGroup(),
-                ) {
-
-                    val currencyOptions = viewModel.state.currencyOptions
-
-                    currencyOptions.forEachIndexed { index, item ->
-                        SectionSettingItem(
-                            modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedCurrency,
-                                onClick = {
-                                    viewModel.onCurrencySelected(
-                                        settingsCurrencyUi = item
-                                    )
-                                },
-                                role = Role.RadioButton
-                            ),
-                            name = item.uiString,
-                            selected = item == viewModel.state.selectedCurrency,
-                            showDivider = index != currencyOptions.lastIndex
-                        )
-                    }
-                }
-            }
-
-            item {
-                SectionTitle(
-                    title = "Launching Page",
-                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
-                )
-            }
-
-            item {
-
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                        .background(
-                            color = StocksDarkBackgroundTranslucent,
-                            shape = MaterialTheme.shapes.large
-                        )
-                        .selectableGroup(),
-                ) {
-
-                    val launchingPageOptions = viewModel.state.launchingPageOptions
-
-                    launchingPageOptions.forEachIndexed { index, item ->
-                        SectionSettingItem(
-                            modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedLaunchingPage,
-                                onClick = {
-                                    viewModel.onLaunchingPageSelected(
-                                        settingsLaunchingPageUi = item
-                                    )
-                                },
-                                role = Role.RadioButton
-                            ),
-                            name = stringResource(id = item.title),
-                            selected = item == viewModel.state.selectedLaunchingPage,
-                            showDivider = index != launchingPageOptions.lastIndex
-                        )
-                    }
-                }
-            }
-
-            item {
-                SectionTitle(
-                    title = "Price Change Percentage Period",
-                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
-                )
-            }
-
-            item {
-
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                        .background(
-                            color = StocksDarkBackgroundTranslucent,
-                            shape = MaterialTheme.shapes.large
-                        )
-                        .selectableGroup(),
-                ) {
-
-                    val priceChangePeriodOptions = viewModel.state.priceChangePeriodOptions
-
-                    priceChangePeriodOptions.forEachIndexed { index, item ->
-                        SectionSettingItem(
-                            modifier = Modifier.selectable(
-                                selected = item == viewModel.state.selectedPriceChangePeriod,
-                                onClick = {
-                                    viewModel.onPriceChangePeriodSelected(
-                                        priceChangePeriodUi = item
-                                    )
-                                },
-                                role = Role.RadioButton
-                            ),
-                            name = item.uiString,
-                            selected = item == viewModel.state.selectedPriceChangePeriod,
-                            showDivider = index != priceChangePeriodOptions.lastIndex
-                        )
-                    }
-                }
-            }
+            settingsRadioSection(
+                title = "Price Change Percentage Period",
+                options = viewModel.state.priceChangePeriodOptions,
+                selectedOption = viewModel.state.selectedPriceChangePeriod,
+                optionLabel = { it.uiString },
+                onOptionSelected = { viewModel.onPriceChangePeriodSelected(priceChangePeriodUi = it) }
+            )
         }
     }
 }
 
+/**
+ * Adds a section made of a title and a group of radio options to the [LazyColumn].
+ */
+private fun <T> LazyListScope.settingsRadioSection(
+    title: String,
+    options: ImmutableList<T>,
+    selectedOption: T?,
+    optionLabel: @Composable (T) -> String,
+    onOptionSelected: (T) -> Unit
+) {
+    item {
+        SectionTitle(
+            title = title,
+            modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 8.dp)
+        )
+    }
+
+    item {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 8.dp, vertical = 8.dp)
+                .background(
+                    color = StocksDarkBackgroundTranslucent,
+                    shape = MaterialTheme.shapes.large
+                )
+                .selectableGroup(),
+        ) {
+            options.forEachIndexed { index, item ->
+                SectionSettingItem(
+                    modifier = Modifier.selectable(
+                        selected = item == selectedOption,
+                        onClick = { onOptionSelected(item) },
+                        role = Role.RadioButton
+                    ),
+                    name = optionLabel(item),
+                    selected = item == selectedOption,
+                    showDivider = index != options.lastIndex
+                )
+            }
+        }
+    }
+
+    item { Spacer(Modifier.size(8.dp)) }
+}
+
 @Composable
-fun SectionSettingItem(
+private fun SectionSettingItem(
     modifier: Modifier = Modifier,
     name: String,
     selected: Boolean,
@@ -247,7 +190,6 @@ fun SectionSettingItem(
             ),
             onClick = null // null recommended for accessibility with screenreaders
         )
-
     }
 
     if (showDivider) {
@@ -259,4 +201,3 @@ fun SectionSettingItem(
         )
     }
 }
-
