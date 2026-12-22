@@ -1,5 +1,6 @@
 package com.cointrend.data.features.settings
 
+import com.cointrend.domain.features.pricealerts.models.PriceAlertsCheckInterval
 import com.cointrend.domain.features.settings.SettingsRepository
 import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.domain.models.Currency
@@ -35,6 +36,12 @@ class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun setPriceAlertsCheckInterval(interval: PriceAlertsCheckInterval): Result<Unit> {
+        return Result.runCatching {
+            localDataSource.setPriceAlertsCheckInterval(interval = interval)
+        }
+    }
+
 }
 
 interface SettingsLocalDataSource {
@@ -43,5 +50,6 @@ interface SettingsLocalDataSource {
     suspend fun setDefaultTimeRange(timeRange: TimeRange)
     suspend fun setDefaultLaunchingPage(launchingPage: LaunchingPage)
     suspend fun setDefaultCurrency(currency: Currency)
+    suspend fun setPriceAlertsCheckInterval(interval: PriceAlertsCheckInterval)
 
 }

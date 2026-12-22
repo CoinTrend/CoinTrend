@@ -3,10 +3,12 @@ package com.cointrend.data.mappers
 import com.cointrend.data.db.room.models.CoinMarketDataEntity
 import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinEntity
 import com.cointrend.data.features.favouritecoins.local.models.FavouriteCoinWithMarketDataEntity
+import com.cointrend.data.features.pricealerts.local.models.PriceAlertEntity
 import com.cointrend.data.features.settings.local.models.SettingsEntity
 import com.cointrend.data.features.topcoins.local.models.TopCoinEntity
 import com.cointrend.data.features.topcoins.local.models.TopCoinWithMarketDataEntity
 import com.cointrend.data.features.trendingcoins.local.models.TrendingCoinEntity
+import com.cointrend.domain.features.pricealerts.models.PriceAlert
 import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.domain.models.Coin
 import com.cointrend.domain.models.CoinMarketData
@@ -198,7 +200,8 @@ class RoomDataMapper @Inject constructor(
                 defaultTimeRange = defaultTimeRange,
                 currency = currency,
                 defaultOrdering = ordering,
-                defaultLaunchingPage = defaultLaunchingPage
+                defaultLaunchingPage = defaultLaunchingPage,
+                priceAlertsCheckInterval = priceAlertsCheckInterval
             )
         }
     }
@@ -209,7 +212,38 @@ class RoomDataMapper @Inject constructor(
                 currency = currency,
                 ordering = defaultOrdering,
                 defaultTimeRange = defaultTimeRange,
-                defaultLaunchingPage = defaultLaunchingPage
+                defaultLaunchingPage = defaultLaunchingPage,
+                priceAlertsCheckInterval = priceAlertsCheckInterval
+            )
+        }
+    }
+
+    fun mapPriceAlertEntity(alert: PriceAlert): PriceAlertEntity {
+        return with(alert) {
+            PriceAlertEntity(
+                coinId = coinId,
+                coinName = coinName,
+                coinSymbol = coinSymbol,
+                coinImage = coinImage,
+                currency = currency,
+                upperThreshold = upperThreshold,
+                lowerThreshold = lowerThreshold,
+                state = state
+            )
+        }
+    }
+
+    fun mapPriceAlert(priceAlertEntity: PriceAlertEntity): PriceAlert {
+        return with(priceAlertEntity) {
+            PriceAlert(
+                coinId = coinId,
+                coinName = coinName,
+                coinSymbol = coinSymbol,
+                coinImage = coinImage,
+                currency = currency,
+                upperThreshold = upperThreshold,
+                lowerThreshold = lowerThreshold,
+                state = state
             )
         }
     }

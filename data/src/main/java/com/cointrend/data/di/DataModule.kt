@@ -10,6 +10,12 @@ import com.cointrend.data.features.marketdata.CoinMarketDataRemoteDataSource
 import com.cointrend.data.features.marketdata.CoinMarketDataRepositoryImpl
 import com.cointrend.data.features.marketdata.local.RoomCoinsMarketDataLocalDataSource
 import com.cointrend.data.features.marketdata.remote.CoinGeckoCoinMarketDataRemoteDataSource
+import com.cointrend.data.features.pricealerts.PriceAlertsLocalDataSource
+import com.cointrend.data.features.pricealerts.PriceAlertsRemoteDataSource
+import com.cointrend.data.features.pricealerts.PriceAlertsRepositoryImpl
+import com.cointrend.data.features.pricealerts.local.RoomPriceAlertsLocalDataSource
+import com.cointrend.data.features.pricealerts.remote.CoinGeckoPriceAlertsRemoteDataSource
+import com.cointrend.data.features.pricealerts.work.WorkManagerPriceAlertsScheduler
 import com.cointrend.data.features.search.SearchRemoteDataSource
 import com.cointrend.data.features.search.SearchRepositoryImpl
 import com.cointrend.data.features.search.remote.CoinGeckoSearchRemoteDataSource
@@ -30,6 +36,8 @@ import com.cointrend.domain.features.app.AppRepository
 import com.cointrend.domain.features.favouritecoins.FavouriteCoinsRepository
 import com.cointrend.domain.features.marketchart.MarketChartRepository
 import com.cointrend.domain.features.marketdata.CoinMarketDataRepository
+import com.cointrend.domain.features.pricealerts.PriceAlertsRepository
+import com.cointrend.domain.features.pricealerts.PriceAlertsScheduler
 import com.cointrend.domain.features.search.SearchRepository
 import com.cointrend.domain.features.settings.SettingsRepository
 import com.cointrend.domain.features.topcoins.TopCoinsRepository
@@ -108,5 +116,19 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindSettingsLocalDataSource(roomSettingsLocalDataSource: RoomSettingsLocalDataSource): SettingsLocalDataSource
+
+
+    // Price Alerts
+    @Binds
+    abstract fun bindPriceAlertsRepository(priceAlertsRepositoryImpl: PriceAlertsRepositoryImpl): PriceAlertsRepository
+
+    @Binds
+    abstract fun bindPriceAlertsLocalDataSource(roomPriceAlertsLocalDataSource: RoomPriceAlertsLocalDataSource): PriceAlertsLocalDataSource
+
+    @Binds
+    abstract fun bindPriceAlertsRemoteDataSource(coinGeckoPriceAlertsRemoteDataSource: CoinGeckoPriceAlertsRemoteDataSource): PriceAlertsRemoteDataSource
+
+    @Binds
+    abstract fun bindPriceAlertsScheduler(workManagerPriceAlertsScheduler: WorkManagerPriceAlertsScheduler): PriceAlertsScheduler
 
 }

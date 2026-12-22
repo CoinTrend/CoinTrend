@@ -2,6 +2,7 @@ package com.cointrend.data.features.settings.local
 
 import com.cointrend.data.features.settings.SettingsLocalDataSource
 import com.cointrend.data.mappers.RoomDataMapper
+import com.cointrend.domain.features.pricealerts.models.PriceAlertsCheckInterval
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
 import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.domain.features.settings.models.toSettingsConfiguration
@@ -59,6 +60,18 @@ class RoomSettingsLocalDataSource @Inject constructor(
                 settings = mapper.mapSettingsEntity(
                     settingsConfiguration = globalSettingsConfiguration.toSettingsConfiguration().copy(
                         currency = currency
+                    )
+                )
+            )
+        }
+    }
+
+    override suspend fun setPriceAlertsCheckInterval(interval: PriceAlertsCheckInterval) {
+        withContext(dispatchers.io) {
+            dao.insertSettingsConfiguration(
+                settings = mapper.mapSettingsEntity(
+                    settingsConfiguration = globalSettingsConfiguration.toSettingsConfiguration().copy(
+                        priceAlertsCheckInterval = interval
                     )
                 )
             )

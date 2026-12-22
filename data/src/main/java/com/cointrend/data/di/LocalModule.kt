@@ -8,6 +8,7 @@ import androidx.room.Room
 import com.cointrend.data.db.room.CoinsDatabase
 import com.cointrend.data.features.favouritecoins.local.FavouriteCoinsDao
 import com.cointrend.data.features.marketdata.local.CoinsMarketDataDao
+import com.cointrend.data.features.pricealerts.local.PriceAlertsDao
 import com.cointrend.data.features.settings.local.SettingsDao
 import com.cointrend.data.features.topcoins.local.TopCoinsDao
 import com.cointrend.data.features.trendingcoins.local.TrendingCoinsDao
@@ -70,5 +71,11 @@ object LocalModule {
     fun provideSettingsDao(
         coinsDatabase: CoinsDatabase
     ): SettingsDao = coinsDatabase.settingsDao()
+
+    @Provides
+    @Singleton
+    fun providePriceAlertsDao(
+        coinsDatabase: CoinsDatabase
+    ): PriceAlertsDao = coinsDatabase.priceAlertsDao()
 
 }
