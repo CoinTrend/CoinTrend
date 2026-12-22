@@ -1,0 +1,6 @@
+Nuove funzionalità:
+- Aggiunta impostazione per cambiare la valuta: ora è possibile scegliere tra USD, EUR, GBP e BTC
+- Aggiunta impostazione per cambiare la schermata di avvio: ora è possibile avviare l'App direttamente sulla schermata delle monete preferite
+
+Aggiornamenti:
+- Aggiunto supporto per Android 17

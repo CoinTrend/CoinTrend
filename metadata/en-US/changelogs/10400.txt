@@ -1,0 +1,6 @@
+New features:
+- Added a setting to change the currency: you can now choose between USD, EUR, GBP and BTC
+- Added a setting to change the startup screen: you can now launch the App directly to your favorite coins screen
+
+Updates:
+- Added support for Android 17
