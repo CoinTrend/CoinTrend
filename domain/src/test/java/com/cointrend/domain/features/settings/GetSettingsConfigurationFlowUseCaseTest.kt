@@ -1,6 +1,7 @@
 package com.cointrend.domain.features.settings
 
 import app.cash.turbine.test
+import com.cointrend.domain.features.pricealerts.models.PriceAlertsCheckInterval
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
 import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.domain.features.settings.models.toSettingsConfiguration
@@ -47,6 +48,7 @@ class GetSettingsConfigurationFlowUseCaseTest : BaseCoroutineTestWithTestDispatc
             ordering = Ordering.MarketCapDesc,
             defaultTimeRange = TimeRange.Week,
             defaultLaunchingPage = LaunchingPage.Market,
+            priceAlertsCheckInterval = PriceAlertsCheckInterval.Minutes15
         )
 
         updateGlobalSettingsConfigurationUseCase = UpdateGlobalSettingsConfigurationUseCase(
@@ -86,7 +88,8 @@ class GetSettingsConfigurationFlowUseCaseTest : BaseCoroutineTestWithTestDispatc
             currency = Currency.BTC,
             ordering = Ordering.PriceChangeAsc,
             defaultTimeRange = TimeRange.Max,
-            defaultLaunchingPage = LaunchingPage.Favorites
+            defaultLaunchingPage = LaunchingPage.Favorites,
+            priceAlertsCheckInterval = PriceAlertsCheckInterval.Hour1
         )
 
         coEvery { settingsRepository.getSettingsConfigurationFlow() } returns flow {

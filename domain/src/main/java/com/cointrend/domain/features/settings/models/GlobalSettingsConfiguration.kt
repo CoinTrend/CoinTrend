@@ -1,5 +1,6 @@
 package com.cointrend.domain.features.settings.models
 
+import com.cointrend.domain.features.pricealerts.models.PriceAlertsCheckInterval
 import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.Ordering
@@ -13,12 +14,14 @@ class GlobalSettingsConfiguration @Inject constructor(
     internal var ordering: Ordering,
     internal var defaultTimeRange: TimeRange,
     internal var defaultLaunchingPage: LaunchingPage,
+    internal var priceAlertsCheckInterval: PriceAlertsCheckInterval
 ) {
 
     fun getCurrency() = currency
     fun getOrdering() = ordering
     fun getDefaultTimeRange() = defaultTimeRange
     fun getDefaultLaunchingPage() = defaultLaunchingPage
+    fun getPriceAlertsCheckInterval() = priceAlertsCheckInterval
 
 }
 
@@ -27,6 +30,7 @@ fun GlobalSettingsConfiguration.toSettingsConfiguration(): SettingsConfiguration
         currency = getCurrency(),
         ordering = getOrdering(),
         defaultTimeRange = getDefaultTimeRange(),
-        defaultLaunchingPage = getDefaultLaunchingPage()
+        defaultLaunchingPage = getDefaultLaunchingPage(),
+        priceAlertsCheckInterval = getPriceAlertsCheckInterval()
     )
 }

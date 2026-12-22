@@ -16,6 +16,7 @@ class UpdateGlobalSettingsConfigurationUseCase @Inject constructor(
             defaultTimeRange = settingsConfiguration.defaultTimeRange
             currency = settingsConfiguration.currency
             defaultLaunchingPage = settingsConfiguration.defaultLaunchingPage
+            priceAlertsCheckInterval = settingsConfiguration.priceAlertsCheckInterval
         }
     }
 
