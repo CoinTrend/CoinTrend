@@ -255,9 +255,10 @@ class UiMapper @Inject constructor(
             this.roundTo2DecimalsIfTooLong()
         } else this
 
-        val symbol = when(settingsConfiguration.getCurrency()) {
+        val symbol = when (settingsConfiguration.getCurrency()) {
             Currency.USD -> "$"
             Currency.EUR -> "€"
+            Currency.GBP -> "£"
             Currency.BTC -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿" else "B"
         }
 

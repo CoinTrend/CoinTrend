@@ -6,10 +6,12 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
+import com.cointrend.domain.features.settings.SetDefaultCurrencyUseCase
 import com.cointrend.domain.features.settings.SetDefaultTimeRangeUseCase
 import com.cointrend.domain.features.settings.SetLaunchingPageUseCase
 import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.presentation.mappers.SettingsUiMapper
+import com.cointrend.presentation.models.SettingsCurrencyUi
 import com.cointrend.presentation.models.SettingsLaunchingPageUi
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
 import com.cointrend.presentation.models.SettingsState
@@ -28,6 +30,7 @@ class SettingsViewModel @Inject constructor(
     private val getSettingsConfigurationFlowUseCase: GetSettingsConfigurationFlowUseCase,
     private val setDefaultTimeRangeUseCase: SetDefaultTimeRangeUseCase,
     private val setLaunchingPageUseCase: SetLaunchingPageUseCase,
+    private val setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase,
     private val mapper: SettingsUiMapper
 ) : ViewModel() {
 
@@ -37,6 +40,8 @@ class SettingsViewModel @Inject constructor(
             selectedPriceChangePeriod = null,
             launchingPageOptions = SettingsLaunchingPageUi.entries.toImmutableList(),
             selectedLaunchingPage = null,
+            currencyOptions = SettingsCurrencyUi.entries.toImmutableList(),
+            selectedCurrency = null
         )
     )
     private set
@@ -74,11 +79,13 @@ class SettingsViewModel @Inject constructor(
 
             val priceChangePeriodUi = mapper.mapPriceChangePeriodUi(timeRange = it.defaultTimeRange)
             val launchingPageUi = mapper.mapLaunchingPageUi(launchingPage = it.defaultLaunchingPage)
+            val currencyUi = mapper.mapCurrencyUi(currency = it.currency)
 
 
             state = state.copy(
                 selectedPriceChangePeriod = priceChangePeriodUi,
-                selectedLaunchingPage = launchingPageUi
+                selectedLaunchingPage = launchingPageUi,
+                selectedCurrency = currencyUi
             )
         }.onFailure {
             Timber.e("getSettingsConfigurationFlowUseCase ERROR: $it")
@@ -110,6 +117,20 @@ class SettingsViewModel @Inject constructor(
                     Timber.d("setLaunchingPageUseCase() to ${settingsLaunchingPageUi.page} SUCCESS")
                 }.onFailure {
                     Timber.e("setLaunchingPageUseCase() to ${settingsLaunchingPageUi.page} ERROR: $it")
+                }
+            }
+        }
+    }
+
+    fun onCurrencySelected(settingsCurrencyUi: SettingsCurrencyUi) {
+        if (settingsCurrencyUi != state.selectedCurrency) {
+            viewModelScope.launch {
+                val result = setDefaultCurrencyUseCase(currency = settingsCurrencyUi.currency)
+
+                result.onSuccess {
+                    Timber.d("setDefaultCurrencyUseCase() to ${settingsCurrencyUi.currency} SUCCESS")
+                }.onFailure {
+                    Timber.e("setDefaultCurrencyUseCase() to ${settingsCurrencyUi.currency} ERROR: $it")
                 }
             }
         }

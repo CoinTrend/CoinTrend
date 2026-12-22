@@ -1,5 +1,6 @@
 package com.cointrend.presentation.models
 
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
@@ -7,6 +8,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.R
@@ -36,6 +38,16 @@ enum class SettingsPriceChangePeriodUi(
     Month(TimeRange.Month, "1 Month"),
     SixMonths(TimeRange.SixMonths, "6 Months"),
     Year(TimeRange.Year, "1 Year")
+}
+
+enum class SettingsCurrencyUi(
+    val currency: Currency,
+    val uiString: String
+) {
+    USD(Currency.USD, "$ USD"),
+    EUR(Currency.EUR, "€ EUR"),
+    GBP(Currency.GBP, "£ GBP"),
+    BTC(Currency.BTC, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿ BTC" else "B BTC")
 }
 
 enum class BottomNavigationItem(

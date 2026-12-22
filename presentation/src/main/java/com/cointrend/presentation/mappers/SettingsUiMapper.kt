@@ -1,8 +1,10 @@
 package com.cointrend.presentation.mappers
 
+import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.BuildConfig
+import com.cointrend.presentation.models.SettingsCurrencyUi
 import com.cointrend.presentation.models.SettingsLaunchingPageUi
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
 import timber.log.Timber
@@ -32,6 +34,15 @@ class SettingsUiMapper @Inject constructor() {
         return when(launchingPage) {
             LaunchingPage.Market -> SettingsLaunchingPageUi.Market
             LaunchingPage.Favorites -> SettingsLaunchingPageUi.Favorites
+        }
+    }
+
+    fun mapCurrencyUi(currency: Currency): SettingsCurrencyUi {
+        return when(currency) {
+            Currency.USD -> SettingsCurrencyUi.USD
+            Currency.EUR -> SettingsCurrencyUi.EUR
+            Currency.GBP -> SettingsCurrencyUi.GBP
+            Currency.BTC -> SettingsCurrencyUi.BTC
         }
     }
 
