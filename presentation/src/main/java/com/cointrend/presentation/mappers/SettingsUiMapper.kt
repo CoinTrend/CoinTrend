@@ -2,15 +2,27 @@ package com.cointrend.presentation.mappers
 
 import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.LaunchingPage
+import com.cointrend.domain.features.pricealerts.models.PriceAlertsCheckInterval
 import com.cointrend.domain.models.TimeRange
 import com.cointrend.presentation.BuildConfig
 import com.cointrend.presentation.models.SettingsCurrencyUi
 import com.cointrend.presentation.models.SettingsLaunchingPageUi
+import com.cointrend.presentation.models.SettingsPriceAlertsCheckIntervalUi
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
 import timber.log.Timber
 import javax.inject.Inject
 
 class SettingsUiMapper @Inject constructor() {
+
+    fun mapPriceAlertsCheckIntervalUi(interval: PriceAlertsCheckInterval): SettingsPriceAlertsCheckIntervalUi {
+        return when(interval) {
+            PriceAlertsCheckInterval.Minutes15 -> SettingsPriceAlertsCheckIntervalUi.Minutes15
+            PriceAlertsCheckInterval.Minutes30 -> SettingsPriceAlertsCheckIntervalUi.Minutes30
+            PriceAlertsCheckInterval.Hour1 -> SettingsPriceAlertsCheckIntervalUi.Hour1
+            PriceAlertsCheckInterval.Hours3 -> SettingsPriceAlertsCheckIntervalUi.Hours3
+            PriceAlertsCheckInterval.Hours6 -> SettingsPriceAlertsCheckIntervalUi.Hours6
+        }
+    }
 
     fun mapPriceChangePeriodUi(timeRange: TimeRange): SettingsPriceChangePeriodUi {
         return when(timeRange) {

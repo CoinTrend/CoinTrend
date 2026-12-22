@@ -55,6 +55,11 @@ class UiMapper @Inject constructor(
     private val settingsConfiguration: GlobalSettingsConfiguration
 ) {
 
+    // Formats a price in the current currency
+    fun mapPrice(price: Double): String {
+        return price.toFormattedCurrency()
+    }
+
     fun mapCoin(coinUiItem: CoinUiItem): Coin {
         return with(coinUiItem) {
             Coin(

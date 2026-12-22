@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.cointrend.domain.features.pricealerts.models.PriceAlertsCheckInterval
 import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.domain.models.TimeRange
@@ -48,6 +49,17 @@ enum class SettingsCurrencyUi(
     EUR(Currency.EUR, "€ EUR"),
     GBP(Currency.GBP, "£ GBP"),
     BTC(Currency.BTC, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) "₿ BTC" else "B BTC")
+}
+
+enum class SettingsPriceAlertsCheckIntervalUi(
+    val interval: PriceAlertsCheckInterval,
+    val uiString: String
+) {
+    Minutes15(PriceAlertsCheckInterval.Minutes15, "15 Minutes"),
+    Minutes30(PriceAlertsCheckInterval.Minutes30, "30 Minutes"),
+    Hour1(PriceAlertsCheckInterval.Hour1, "1 Hour"),
+    Hours3(PriceAlertsCheckInterval.Hours3, "3 Hours"),
+    Hours6(PriceAlertsCheckInterval.Hours6, "6 Hours")
 }
 
 enum class BottomNavigationItem(

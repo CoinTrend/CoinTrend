@@ -1,6 +1,7 @@
 package com.cointrend.presentation
 
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.animation.AccelerateInterpolator
@@ -38,7 +39,9 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.cointrend.domain.models.LaunchingPage
 import com.cointrend.presentation.customcomposables.sharedelements.SharedElementsRoot
 import com.cointrend.presentation.models.BottomNavigationItem
+import com.cointrend.presentation.models.CoinUiItem
 import com.cointrend.presentation.models.CoinsListUiState
+import com.cointrend.presentation.notifications.CoinDetailDeepLink
 import com.cointrend.presentation.models.Screen
 import com.cointrend.presentation.theme.CoinTrendTheme
 import com.cointrend.presentation.theme.StocksDarkPrimaryText
@@ -70,6 +73,17 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
     private val coinsListViewModel: CoinsListViewModel by viewModels()
     private val favouriteCoinsViewModel: FavouriteCoinsViewModel by viewModels()
+
+    // Coin whose detail screen must be opened as requested by the intent that launched the Activity
+    // (e.g. tapping a price alert notification). It is consumed by the navigation once handled.
+    private var pendingCoinToOpen by mutableStateOf<CoinUiItem?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        CoinDetailDeepLink.getCoin(intent)?.let { pendingCoinToOpen = it }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -105,6 +119,10 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
 
+        if (savedInstanceState == null) {
+            pendingCoinToOpen = CoinDetailDeepLink.getCoin(intent)
+        }
+
         setContent {
             CoinTrendTheme {
 
@@ -118,6 +136,15 @@ class MainActivity : ComponentActivity() {
                 )
 
                 NavBackHandler(navController)
+
+                pendingCoinToOpen?.let { coin ->
+                    LaunchedEffect(coin) {
+                        pendingCoinToOpen = null
+                        navController.popAll()
+                        navController.navigate(Screen.CoinsList)
+                        navController.navigate(Screen.CoinDetail(coin))
+                    }
+                }
 
                 val isBackStackEmpty by remember {
                     derivedStateOf {

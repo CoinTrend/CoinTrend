@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cointrend.domain.features.pricealerts.SetPriceAlertsCheckIntervalUseCase
 import com.cointrend.domain.features.settings.GetSettingsConfigurationFlowUseCase
 import com.cointrend.domain.features.settings.SetDefaultCurrencyUseCase
 import com.cointrend.domain.features.settings.SetDefaultTimeRangeUseCase
@@ -13,6 +14,7 @@ import com.cointrend.domain.features.settings.models.SettingsConfiguration
 import com.cointrend.presentation.mappers.SettingsUiMapper
 import com.cointrend.presentation.models.SettingsCurrencyUi
 import com.cointrend.presentation.models.SettingsLaunchingPageUi
+import com.cointrend.presentation.models.SettingsPriceAlertsCheckIntervalUi
 import com.cointrend.presentation.models.SettingsPriceChangePeriodUi
 import com.cointrend.presentation.models.SettingsState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +33,7 @@ class SettingsViewModel @Inject constructor(
     private val setDefaultTimeRangeUseCase: SetDefaultTimeRangeUseCase,
     private val setLaunchingPageUseCase: SetLaunchingPageUseCase,
     private val setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase,
+    private val setPriceAlertsCheckIntervalUseCase: SetPriceAlertsCheckIntervalUseCase,
     private val mapper: SettingsUiMapper
 ) : ViewModel() {
 
@@ -41,7 +44,9 @@ class SettingsViewModel @Inject constructor(
             launchingPageOptions = SettingsLaunchingPageUi.entries.toImmutableList(),
             selectedLaunchingPage = null,
             currencyOptions = SettingsCurrencyUi.entries.toImmutableList(),
-            selectedCurrency = null
+            selectedCurrency = null,
+            priceAlertsCheckIntervalOptions = SettingsPriceAlertsCheckIntervalUi.entries.toImmutableList(),
+            selectedPriceAlertsCheckInterval = null
         )
     )
     private set
@@ -82,10 +87,13 @@ class SettingsViewModel @Inject constructor(
             val currencyUi = mapper.mapCurrencyUi(currency = it.currency)
 
 
+            val priceAlertsCheckIntervalUi = mapper.mapPriceAlertsCheckIntervalUi(interval = it.priceAlertsCheckInterval)
+
             state = state.copy(
                 selectedPriceChangePeriod = priceChangePeriodUi,
                 selectedLaunchingPage = launchingPageUi,
-                selectedCurrency = currencyUi
+                selectedCurrency = currencyUi,
+                selectedPriceAlertsCheckInterval = priceAlertsCheckIntervalUi
             )
         }.onFailure {
             Timber.e("getSettingsConfigurationFlowUseCase ERROR: $it")
@@ -131,6 +139,18 @@ class SettingsViewModel @Inject constructor(
                     Timber.d("setDefaultCurrencyUseCase() to ${settingsCurrencyUi.currency} SUCCESS")
                 }.onFailure {
                     Timber.e("setDefaultCurrencyUseCase() to ${settingsCurrencyUi.currency} ERROR: $it")
+                }
+            }
+        }
+    }
+
+    fun onPriceAlertsCheckIntervalSelected(intervalUi: SettingsPriceAlertsCheckIntervalUi) {
+        if (intervalUi != state.selectedPriceAlertsCheckInterval) {
+            viewModelScope.launch {
+                setPriceAlertsCheckIntervalUseCase(interval = intervalUi.interval).onSuccess {
+                    Timber.d("setPriceAlertsCheckIntervalUseCase() to ${intervalUi.interval} SUCCESS")
+                }.onFailure {
+                    Timber.e("setPriceAlertsCheckIntervalUseCase() to ${intervalUi.interval} ERROR: $it")
                 }
             }
         }

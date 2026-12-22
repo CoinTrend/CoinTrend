@@ -110,6 +110,24 @@ fun SettingsScreen(
                 optionLabel = { it.uiString },
                 onOptionSelected = { viewModel.onPriceChangePeriodSelected(priceChangePeriodUi = it) }
             )
+
+            settingsRadioSection(
+                title = "Price Alerts Check Frequency",
+                options = viewModel.state.priceAlertsCheckIntervalOptions,
+                selectedOption = viewModel.state.selectedPriceAlertsCheckInterval,
+                optionLabel = { it.uiString },
+                onOptionSelected = { viewModel.onPriceAlertsCheckIntervalSelected(intervalUi = it) }
+            )
+
+            item {
+                Text(
+                    text = "How often the prices are checked in the background to trigger your price alerts. " +
+                            "The actual timing is decided by Android and may be delayed to save battery.",
+                    modifier = Modifier.padding(horizontal = defaultHorizontalPadding, vertical = 4.dp),
+                    color = StocksDarkSecondaryText,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
     }
 }

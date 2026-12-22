@@ -10,6 +10,10 @@ import com.cointrend.domain.features.favouritecoins.AddFavouriteCoinUseCase
 import com.cointrend.domain.features.favouritecoins.GetFavouriteCoinsIdsUseCase
 import com.cointrend.domain.features.favouritecoins.RemoveFavouriteCoinUseCase
 import com.cointrend.domain.features.marketchart.GetMarketChartDataUseCase
+import com.cointrend.domain.features.pricealerts.GetPriceAlertFlowUseCase
+import com.cointrend.domain.features.pricealerts.RemovePriceAlertUseCase
+import com.cointrend.domain.features.pricealerts.SetPriceAlertUseCase
+import com.cointrend.domain.features.pricealerts.models.PriceAlert
 import com.cointrend.domain.features.marketdata.GetCoinMarketDataFlowUseCase
 import com.cointrend.domain.features.marketdata.models.CoinMarketDataInputParams
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
@@ -44,12 +48,15 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CoinDetailViewModel @Inject constructor(
-    settingsConfiguration: GlobalSettingsConfiguration,
+    private val settingsConfiguration: GlobalSettingsConfiguration,
     private val getCoinMarketDataFlowUseCase: GetCoinMarketDataFlowUseCase,
     private val getMarketChartDataUseCase: GetMarketChartDataUseCase,
     private val getFavouriteCoinsIdsUseCase: GetFavouriteCoinsIdsUseCase,
     private val addFavouriteCoinUseCase: AddFavouriteCoinUseCase,
     private val removeFavouriteCoinUseCase: RemoveFavouriteCoinUseCase,
+    private val getPriceAlertFlowUseCase: GetPriceAlertFlowUseCase,
+    private val setPriceAlertUseCase: SetPriceAlertUseCase,
+    private val removePriceAlertUseCase: RemovePriceAlertUseCase,
     private val mapper: UiMapper,
     private val savedStateHandle: SavedStateHandle,
     private val dispatcherProvider: DispatcherProvider
@@ -76,12 +83,33 @@ class CoinDetailViewModel @Inject constructor(
     )
     private set
 
+    var priceAlert by mutableStateOf<PriceAlert?>(null)
+        private set
+
+    var isPriceAlertDialogVisible by mutableStateOf(false)
+        private set
+
+    var priceAlertErrorMessage by mutableStateOf<String?>(null)
+        private set
+
+    // An alert set in another currency is not checked, so it is not considered active.
+    val isPriceAlertActive: Boolean
+        get() = priceAlert?.currency == settingsConfiguration.getCurrency()
+
+    val currencyCode: String
+        get() = settingsConfiguration.getCurrency().name
+
     private var getMatketChartJob: Job? = null
 
 
     init {
         checkIfCoinIsFavourite()
         getCoinMarketData()
+
+        getPriceAlertFlowUseCase(coinDetailMainUiData.id)
+            .onEach { priceAlert = it }
+            .catch { Timber.e("Cannot retrieve coin price alert: $it") }
+            .launchIn(viewModelScope)
 
         val defaultTimeRange = settingsConfiguration.getDefaultTimeRange()
         state = state.copy(
@@ -218,6 +246,74 @@ class CoinDetailViewModel @Inject constructor(
             checkIfCoinIsFavourite()
         }
 
+    }
+
+    fun onPriceAlertButtonClick() {
+        priceAlertErrorMessage = null
+        isPriceAlertDialogVisible = true
+    }
+
+    fun onPriceAlertDialogDismiss() {
+        isPriceAlertDialogVisible = false
+    }
+
+    fun onPriceAlertSave(upperThresholdText: String, lowerThresholdText: String) {
+        val upper = parseThreshold(upperThresholdText).getOrElse {
+            priceAlertErrorMessage = "Enter valid numbers."
+            return
+        }
+        val lower = parseThreshold(lowerThresholdText).getOrElse {
+            priceAlertErrorMessage = "Enter valid numbers."
+            return
+        }
+
+        val coin = coinDetailMainUiData
+
+        viewModelScope.launch {
+            setPriceAlertUseCase(
+                alert = PriceAlert(
+                    coinId = coin.id,
+                    coinName = coin.name,
+                    coinSymbol = coin.symbol,
+                    coinImage = coin.imageUrl,
+                    // Thresholds are always set in the current currency.
+                    currency = settingsConfiguration.getCurrency(),
+                    upperThreshold = upper,
+                    lowerThreshold = lower
+                )
+            ).onSuccess {
+                priceAlertErrorMessage = null
+                isPriceAlertDialogVisible = false
+            }.onFailure {
+                Timber.e("Cannot save price alert: $it")
+                priceAlertErrorMessage = if (it is IllegalArgumentException) {
+                    it.message
+                } else {
+                    "Cannot save the alert. Please try again."
+                }
+            }
+        }
+    }
+
+    fun onPriceAlertRemove() {
+        viewModelScope.launch {
+            removePriceAlertUseCase(coinDetailMainUiData.id).onSuccess {
+                isPriceAlertDialogVisible = false
+            }.onFailure {
+                Timber.e("Cannot remove price alert: $it")
+                priceAlertErrorMessage = "Cannot remove the alert. Please try again."
+            }
+        }
+    }
+
+    // A blank text is a valid empty threshold (null). A text that is not a number is a failure.
+    private fun parseThreshold(text: String): Result<Double?> {
+        val trimmed = text.trim().replace(',', '.')
+
+        if (trimmed.isEmpty()) return Result.success(null)
+
+        val value = trimmed.toDoubleOrNull()?.takeIf { it.isFinite() }
+        return if (value != null) Result.success(value) else Result.failure(NumberFormatException(text))
     }
 
     private fun checkIfCoinIsFavourite() {

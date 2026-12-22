@@ -2,6 +2,11 @@ package com.cointrend.presentation.ui.coindetail
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,6 +28,8 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Grade
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Grade
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -41,6 +48,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -50,6 +58,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import com.cointrend.presentation.R
 import com.cointrend.presentation.commoncomposables.CoinIcon
@@ -86,6 +96,15 @@ fun CoinDetailScreen(
 ) {
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    // The notifications permission (Android 13+) is requested when the user opens the alert dialog.
+    // The dialog is shown in any case, with a warning if notifications are disabled.
+    val notificationsPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) {
+        viewModel.onPriceAlertButtonClick()
+    }
 
     Scaffold(
         topBar = {
@@ -101,16 +120,23 @@ fun CoinDetailScreen(
                     }
                 },
                 actions = {
-                    /*
-                    IconButton(onClick = {}) {
+                    IconButton(
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                notificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                viewModel.onPriceAlertButtonClick()
+                            }
+                        }
+                    ) {
                         Icon(
-                            imageVector = Icons.Filled.Notifications,
-                            contentDescription = "Localized description",
-                            tint = Favourite
+                            imageVector = if (viewModel.isPriceAlertActive) Icons.Filled.Notifications else Icons.Outlined.NotificationsNone,
+                            contentDescription = if (viewModel.isPriceAlertActive) "Edit the price alert of this coin" else "Set a price alert for this coin",
+                            tint = StocksDarkPrimaryText
                         )
                     }
-
-                     */
 
                     IconButton(
                         onClick = {
@@ -128,6 +154,20 @@ fun CoinDetailScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
+
+        if (viewModel.isPriceAlertDialogVisible) {
+            PriceAlertDialog(
+                coinName = coinDetailMainUiData.name,
+                currencyCode = viewModel.currencyCode,
+                currentPrice = (viewModel.state.coinMarketDataState as? CoinMarketDataState.Success)?.data?.price.orEmpty(),
+                existingAlert = viewModel.priceAlert,
+                errorMessage = viewModel.priceAlertErrorMessage,
+                showNotificationsDisabledWarning = !NotificationManagerCompat.from(context).areNotificationsEnabled(),
+                onSave = viewModel::onPriceAlertSave,
+                onRemove = viewModel::onPriceAlertRemove,
+                onDismiss = viewModel::onPriceAlertDialogDismiss
+            )
+        }
 
         LazyColumn(
             modifier = Modifier
