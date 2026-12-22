@@ -1,5 +1,6 @@
 package com.cointrend.di
 
+import com.cointrend.domain.features.pricealerts.models.PriceAlertsCheckInterval
 import com.cointrend.domain.features.settings.models.GlobalSettingsConfiguration
 import com.cointrend.domain.models.Currency
 import com.cointrend.domain.models.LaunchingPage
@@ -26,7 +27,8 @@ object HiltModule {
             currency = Currency.USD,
             ordering = Ordering.MarketCapDesc,
             defaultTimeRange = TimeRange.Week,
-            defaultLaunchingPage = LaunchingPage.Market
+            defaultLaunchingPage = LaunchingPage.Market,
+            priceAlertsCheckInterval = PriceAlertsCheckInterval.Minutes15
         )
     }
 
